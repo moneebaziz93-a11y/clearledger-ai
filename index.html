@@ -1409,17 +1409,21 @@
     });
 
     function escapePdfText(str) {
-      return String(str || "")
-        .replace(/£/g, "\u00a3")
-        .replace(/—/g, "-")
-        .replace(/·/g, "-")
-        .replace(/[\x00-\x1f\x7f-\xff]/g, (ch) => {
-          const code = ch.charCodeAt(0);
-          if (code === 163) return "\x9c"; // WinAnsi pound sign £
-          if (code === 8212 || code === 8211) return "-";
-          if (code === 183) return "-";
-          return " ";
-        })
+      // Map text to single-byte WinAnsi so every character is exactly one byte in the PDF
+      const map = {
+        "\u2018": "'", "\u2019": "'", "\u201A": "'", "\u201C": '"', "\u201D": '"',
+        "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...", "\u00B7": "-",
+        "\u2022": "-", "\u00A0": " ", "\u20AC": "\x80"
+      };
+      let out = "";
+      for (const ch of String(str ?? "")) {
+        if (map[ch] !== undefined) { out += map[ch]; continue; }
+        const code = ch.codePointAt(0);
+        if (code >= 32 && code <= 126) out += ch;           // plain ASCII
+        else if (code >= 161 && code <= 255) out += ch;     // Latin-1 (includes the pound sign, code 163)
+        else out += " ";                                    // anything else (emoji etc.)
+      }
+      return out
         .replace(/\\/g, "\\\\")
         .replace(/\(/g, "\\(")
         .replace(/\)/g, "\\)");
@@ -1632,7 +1636,7 @@
         const contentObjNum = nextObjNum++;
         pageObjNums.push(`${pageObjNum} 0 R`);
         const streamBody = pages[i];
-        const byteLen = new TextEncoder().encode(streamBody).length;
+        const byteLen = streamBody.length; // 1 char = 1 byte (Latin-1)
         pageAndContentObjs.push({
           pageObjNum,
           contentObjNum,
@@ -1662,11 +1666,11 @@
       let pdfStr = "%PDF-1.4\n";
       const offsets = [0];
       for (const obj of objects) {
-        offsets.push(new TextEncoder().encode(pdfStr).length);
+        offsets.push(pdfStr.length);
         pdfStr += obj + "\n";
       }
 
-      const xrefOffset = new TextEncoder().encode(pdfStr).length;
+      const xrefOffset = pdfStr.length;
       pdfStr += `xref\n0 ${objects.length + 1}\n`;
       pdfStr += "0000000000 65535 f \n";
       for (let i = 1; i < offsets.length; i++) {
@@ -1674,22 +1678,31 @@
       }
       pdfStr += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
 
-      return new Blob([pdfStr], { type: "application/pdf" });
+      const bytes = new Uint8Array(pdfStr.length);
+      for (let i = 0; i < pdfStr.length; i++) bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+      return new Blob([bytes], { type: "application/pdf" });
     }
 
     // Download PDF handler (direct PDF file download without opening print dialog)
     document.getElementById("btn-download-pdf").addEventListener("click", () => {
       if (!latestDashboardData) return;
-      const monthVal = document.getElementById("anl-month").value || "report";
-      const pdfBlob = buildClearLedgerPdfBlob(latestDashboardData, monthVal);
-      const url = URL.createObjectURL(pdfBlob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `ClearLedger_Report_${monthVal}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      try {
+        const monthVal = document.getElementById("anl-month").value || "report";
+        const pdfBlob = buildClearLedgerPdfBlob(latestDashboardData, monthVal);
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ClearLedger_Report_${monthVal}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // iOS Safari ignores the download attribute, so fall back to opening the PDF in a new tab
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) window.open(url, "_blank");
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (err) {
+        console.error("PDF generation failed", err);
+        alert("Sorry, the PDF could not be created. Please try the CSV export instead.");
+      }
     });
   </script>
 </body>
