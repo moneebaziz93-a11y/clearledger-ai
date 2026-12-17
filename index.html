@@ -1412,7 +1412,7 @@
       // Map text to single-byte WinAnsi so every character is exactly one byte in the PDF
       const map = {
         "\u2018": "'", "\u2019": "'", "\u201A": "'", "\u201C": '"', "\u201D": '"',
-        "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...", "\u00B7": "-",
+        "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...",
         "\u2022": "-", "\u00A0": " ", "\u20AC": "\x80"
       };
       let out = "";
@@ -1448,234 +1448,277 @@
     }
 
     function buildClearLedgerPdfBlob(data, monthVal) {
-      // Letter / A4 portrait in points (595.28 x 841.89)
-      const pageW = 595.28;
-      const pageH = 841.89;
-      const marginX = 44;
-      const contentW = pageW - marginX * 2;
-      const bottomLimit = 56;
+      const pageW = 595.28, pageH = 841.89, mx = 40, cw = pageW - mx * 2, bottom = 56;
+      const PAL = ["#047857", "#0284c7", "#0d9488", "#4f46e5", "#d97706", "#db2777", "#65a30d", "#64748b"];
+      const INK = "#111827", MUTED = "#6b7280", LINE = "#e5e7eb", GREEN = "#047857";
+      const hex = (h) => {
+        const n = parseInt(h.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => (v / 255).toFixed(3)).join(" ");
+      };
+      const n2 = (v) => Number(v).toFixed(2);
 
       const pages = [];
       let ops = [];
-      let y = pageH - 48;
+      let y = 0;
 
-      function startNewPage(isFirst) {
-        ops = [];
-        y = pageH - 48;
-        if (isFirst) {
-          // Header banner
-          ops.push(`0.02 0.47 0.35 rg`);
-          ops.push(`${marginX} ${y - 54} ${contentW} 58 re f`);
-          ops.push(`1 1 1 rg BT /F2 18 Tf ${marginX + 18} ${y - 24} Td (${escapePdfText("ClearLedger AI - Monthly Spending Report")}) Tj ET`);
-          ops.push(`0.85 0.96 0.92 rg BT /F1 10.5 Tf ${marginX + 18} ${y - 42} Td (${escapePdfText("Period: " + (monthVal || "Monthly") + "   |   Currency: GBP")}) Tj ET`);
-          y -= 74;
+      // ---- drawing helpers (every text/shape sets its own colour) ----
+      const text = (str, x, yb, o = {}) => {
+        ops.push(`${hex(o.color || INK)} rg BT /${o.font || "F1"} ${o.size || 10} Tf ${n2(x)} ${n2(yb)} Td (${escapePdfText(str)}) Tj ET`);
+      };
+      // Right-aligned text (Courier = fixed width, so alignment is exact)
+      const textR = (str, xr, yb, o = {}) => {
+        const size = o.size || 9;
+        const s = String(str);
+        text(s, xr - s.length * 0.6 * size, yb, Object.assign({}, o, { font: o.font || "F3" }));
+      };
+      const hline = (x1, x2, yy, color, lw) => {
+        ops.push(`q ${hex(color)} RG ${lw} w ${n2(x1)} ${n2(yy)} m ${n2(x2)} ${n2(yy)} l S Q`);
+      };
+      const box = (x, top, w, h, o = {}) => {
+        const r = o.r || 0, y0 = top - h, y1 = top, k = 0.5523 * r;
+        let path;
+        if (r > 0) {
+          path = [
+            `${n2(x + r)} ${n2(y1)} m`,
+            `${n2(x + w - r)} ${n2(y1)} l`,
+            `${n2(x + w - r + k)} ${n2(y1)} ${n2(x + w)} ${n2(y1 - r + k)} ${n2(x + w)} ${n2(y1 - r)} c`,
+            `${n2(x + w)} ${n2(y0 + r)} l`,
+            `${n2(x + w)} ${n2(y0 + r - k)} ${n2(x + w - r + k)} ${n2(y0)} ${n2(x + w - r)} ${n2(y0)} c`,
+            `${n2(x + r)} ${n2(y0)} l`,
+            `${n2(x + r - k)} ${n2(y0)} ${n2(x)} ${n2(y0 + r - k)} ${n2(x)} ${n2(y0 + r)} c`,
+            `${n2(x)} ${n2(y1 - r)} l`,
+            `${n2(x)} ${n2(y1 - r + k)} ${n2(x + r - k)} ${n2(y1)} ${n2(x + r)} ${n2(y1)} c h`
+          ].join(" ");
         } else {
-          ops.push(`0.4 0.45 0.52 rg BT /F1 9.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("ClearLedger AI Report (" + (monthVal || "") + ") - Continued")}) Tj ET`);
-          ops.push(`0.89 0.91 0.94 RG 0.8 w ${marginX} ${y - 20} m ${pageW - marginX} ${y - 20} l S`);
-          y -= 36;
+          path = `${n2(x)} ${n2(y0)} ${n2(w)} ${n2(h)} re`;
+        }
+        const paint = o.fill && o.stroke ? "B" : o.fill ? "f" : "S";
+        ops.push(`q ${o.fill ? hex(o.fill) + " rg " : ""}${o.stroke ? hex(o.stroke) + " RG " : ""}${o.lw || 0.8} w ${path} ${paint} Q`);
+      };
+      const donut = (cx, cy, R, r, segs, sumVal) => {
+        let a = 0;
+        segs.forEach(([val, color]) => {
+          const sweep = (val / sumVal) * Math.PI * 2;
+          if (!(sweep > 0)) return;
+          const steps = Math.max(2, Math.ceil(sweep / (Math.PI / 90)));
+          const pts = [];
+          for (let s = 0; s <= steps; s++) { const t = a + (sweep * s) / steps; pts.push([cx + R * Math.sin(t), cy + R * Math.cos(t)]); }
+          for (let s = steps; s >= 0; s--) { const t = a + (sweep * s) / steps; pts.push([cx + r * Math.sin(t), cy + r * Math.cos(t)]); }
+          const path = pts.map((p, i) => `${n2(p[0])} ${n2(p[1])} ${i ? "l" : "m"}`).join(" ");
+          ops.push(`q ${hex(color)} rg ${hex(color)} RG 0.3 w ${path} h B Q`);
+          a += sweep;
+        });
+      };
+
+      // ---- page management ----
+      const generated = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      function newPage(first) {
+        ops = [];
+        pages.push(ops);
+        y = pageH - 40;
+        if (first) {
+          box(mx, y, cw, 72, { fill: GREEN, r: 10 });
+          text("ClearLedger AI - Monthly Spending Report", mx + 20, y - 32, { font: "F2", size: 19, color: "#ffffff" });
+          text("Monthly Report \u00b7 " + (monthVal || ""), mx + 20, y - 52, { size: 10.5, color: "#d1fae5" });
+          textR("Generated " + generated, mx + cw - 20, y - 52, { size: 8.5, color: "#d1fae5" });
+          y -= 72 + 18;
+        } else {
+          text("ClearLedger AI - Monthly Report " + (monthVal || "") + " (continued)", mx, y - 8, { size: 8.5, color: MUTED });
+          hline(mx, mx + cw, y - 16, LINE, 0.8);
+          y -= 32;
         }
       }
+      const ensure = (h) => { if (y - h < bottom) newPage(false); };
 
-      function commitPage() {
-        pages.push(ops.join("\n"));
-      }
+      newPage(true);
 
-      function ensureSpace(neededHeight) {
-        if (y - neededHeight < bottomLimit) {
-          commitPage();
-          startNewPage(false);
-        }
-      }
-
-      function drawSectionTitle(title) {
-        ensureSpace(28);
-        ops.push(`0.02 0.47 0.35 rg BT /F2 13 Tf ${marginX} ${y - 14} Td (${escapePdfText(title)}) Tj ET`);
-        ops.push(`0.02 0.47 0.35 RG 1.2 w ${marginX} ${y - 20} m ${marginX + 140} ${y - 20} l S`);
-        y -= 30;
-      }
-
-      startNewPage(true);
-
-      // 1. KPI Summary Row (2x2 clean cards so text never clips)
-      drawSectionTitle("Key Financial Figures");
+      // ---- 1. KPI cards ----
+      const kpiW = (cw - 30) / 4, kpiH = 60;
+      const rem = Number(data.remaining) || 0;
       const kpis = [
-        { label: "MONTHLY INCOME", value: formatMoney(data.monthly_income) },
-        { label: "TOTAL SPENDING", value: formatMoney(data.total_spending) },
-        { label: "REMAINING BALANCE", value: formatMoney(data.remaining) },
-        { label: "PERCENTAGE SPENT", value: `${data.spending_percentage ?? 0}%` }
+        ["MONTHLY INCOME", formatMoney(data.monthly_income), "#0284c7"],
+        ["TOTAL SPENDING", formatMoney(data.total_spending), "#cbd5e1"],
+        ["REMAINING", formatMoney(data.remaining), rem < 0 ? "#dc2626" : GREEN],
+        ["PERCENTAGE SPENT", `${data.spending_percentage ?? 0}%`, "#cbd5e1"]
       ];
-      const boxGap = 12;
-      const boxW = (contentW - boxGap) / 2;
-      const boxH = 48;
-
-      for (let r = 0; r < 2; r++) {
-        ensureSpace(boxH + 10);
-        for (let c = 0; c < 2; c++) {
-          const item = kpis[r * 2 + c];
-          const bx = marginX + c * (boxW + boxGap);
-          const by = y - boxH;
-          ops.push(`0.96 0.97 0.98 rg 0.89 0.91 0.94 RG 0.8 w ${bx} ${by} ${boxW} ${boxH} re B`);
-          ops.push(`0.4 0.45 0.52 rg BT /F1 8.5 Tf ${bx + 12} ${by + 31} Td (${escapePdfText(item.label)}) Tj ET`);
-          ops.push(`0.12 0.16 0.22 rg BT /F2 14 Tf ${bx + 12} ${by + 12} Td (${escapePdfText(item.value)}) Tj ET`);
-        }
-        y -= (boxH + 10);
-      }
-      y -= 8;
-
-      // 2. Category Breakdown
-      drawSectionTitle("Category Breakdown");
-      const totalSpending = Number(data.total_spending) || 0;
-      const entries = Object.entries(data.category_totals || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
-
-      if (!entries.length) {
-        ensureSpace(22);
-        ops.push(`0.12 0.16 0.22 rg BT /F1 10.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("No expenses recorded for this month.")}) Tj ET`);
-        y -= 24;
-      } else {
-        entries.forEach(([cat, amt]) => {
-          ensureSpace(20);
-          const val = Number(amt) || 0;
-          const pct = totalSpending > 0 ? Math.round((val / totalSpending) * 100) : 0;
-          const line = `${cat}: ${formatMoney(val)} (${pct}%)`;
-          ops.push(`0.12 0.16 0.22 rg BT /F1 10.5 Tf ${marginX + 6} ${y - 12} Td (${escapePdfText(line)}) Tj ET`);
-          y -= 18;
-        });
-      }
-      y -= 8;
-
-      // 3. Monthly Spending Summary & Suggested Next Step
-      drawSectionTitle("Monthly Spending Summary");
-      const summaryLines = [];
-      if (data.headline) summaryLines.push(String(data.headline));
-      (data.insights || []).forEach((pt) => summaryLines.push(`- ${String(pt)}`));
-      if (data.suggested_action) {
-        summaryLines.push(`Suggested Next Step: ${String(data.suggested_action)}`);
-      }
-
-      summaryLines.forEach((rawLine) => {
-        const wrapped = wrapPdfText(rawLine, 84);
-        wrapped.forEach((wLine, idx) => {
-          ensureSpace(17);
-          const font = idx === 0 && !rawLine.startsWith("-") ? "/F2" : "/F1";
-          ops.push(`0.12 0.16 0.22 rg BT ${font} 10 Tf ${marginX + 4} ${y - 11} Td (${escapePdfText(wLine)}) Tj ET`);
-          y -= 15.5;
-        });
-        y -= 4;
+      kpis.forEach((k, i) => {
+        const x = mx + i * (kpiW + 10);
+        box(x, y, kpiW, kpiH, { fill: "#ffffff", stroke: LINE, r: 8 });
+        box(x + 10, y, kpiW - 20, 3, { fill: k[2] });
+        text(k[0], x + 12, y - 23, { font: "F2", size: 7, color: MUTED });
+        text(k[1], x + 12, y - 45, { font: "F4", size: 13.5 });
       });
-      y -= 8;
+      y -= kpiH + 18;
 
-      // 4. Recorded Transactions Table
+      // ---- 2. Category breakdown card ----
+      const total = Number(data.total_spending) || 0;
+      const entries = Object.entries(data.category_totals || {})
+        .map(([c, a]) => [c, Number(a) || 0])
+        .sort((a, b) => b[1] - a[1]);
+      const colorOf = {};
+      entries.forEach(([c], i) => { colorOf[c] = PAL[i % PAL.length]; });
       const txns = data.transactions || [];
-      drawSectionTitle(`Recorded Transactions (${txns.length})`);
-      if (!txns.length) {
-        ensureSpace(22);
-        ops.push(`0.12 0.16 0.22 rg BT /F1 10 Tf ${marginX} ${y - 12} Td (${escapePdfText("No recorded transactions found.")}) Tj ET`);
-        y -= 24;
-      } else {
-        const colDateX = marginX + 6;
-        const colDescX = marginX + 92;
-        const colCatX = marginX + 335;
-        const colAmtRightX = pageW - marginX - 8;
+      const rowH = 30, padd = 18;
+      const catSum = entries.reduce((s, e) => s + e[1], 0);
+      const cardH = entries.length ? 188 + entries.length * rowH + 4 : 84;
 
-        function drawTxnHeader() {
-          ensureSpace(24);
-          ops.push(`0.94 0.96 0.97 rg ${marginX} ${y - 20} ${contentW} 20 re f`);
-          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colDateX} ${y - 13} Td (DATE) Tj ET`);
-          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colDescX} ${y - 13} Td (DESCRIPTION) Tj ET`);
-          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colCatX} ${y - 13} Td (CATEGORY) Tj ET`);
-          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colAmtRightX - 42} ${y - 13} Td (AMOUNT) Tj ET`);
-          y -= 24;
-        }
+      ensure(cardH);
+      let top = y;
+      box(mx, top, cw, cardH, { fill: "#ffffff", stroke: LINE, r: 10 });
+      text("Category Breakdown", mx + padd, top - 28, { font: "F2", size: 14 });
+      const topLabel = data.top_category && data.top_category !== "None"
+        ? `Top category: ${data.top_category} (${formatMoney(data.top_category_amount)})`
+        : "No expenses recorded for this month.";
+      text(topLabel, mx + padd, top - 45, { size: 9.5, color: MUTED });
 
-        drawTxnHeader();
+      if (entries.length) {
+        const cx = mx + padd + 56, cy = top - 118;
+        donut(cx, cy, 50, 37, entries.map(([c, a]) => [a, colorOf[c]]), catSum || 1);
+        const tx = cx + 50 + 26;
+        text("Total Outflow", tx, cy + 14, { size: 9, color: MUTED });
+        text(formatMoney(total), tx, cy - 6, { font: "F4", size: 16 });
+        text(`${txns.length} ${txns.length === 1 ? "transaction" : "transactions"}`, tx, cy - 22, { size: 9, color: MUTED });
+        hline(mx + padd, mx + cw - padd, top - 180, LINE, 0.8);
 
-        txns.forEach((t) => {
-          const descLines = wrapPdfText(t.description || "", 34);
-          const rowLines = Math.max(1, descLines.length);
-          const rowH = rowLines * 14 + 8;
-
-          if (y - rowH < bottomLimit) {
-            commitPage();
-            startNewPage(false);
-            drawTxnHeader();
-          }
-
-          const topTextY = y - 11;
-          ops.push(`0.12 0.16 0.22 rg BT /F1 9.5 Tf ${colDateX} ${topTextY} Td (${escapePdfText(t.date || "")}) Tj ET`);
-          descLines.forEach((dLine, i) => {
-            ops.push(`0.12 0.16 0.22 rg BT /F1 9.5 Tf ${colDescX} ${topTextY - i * 14} Td (${escapePdfText(dLine)}) Tj ET`);
-          });
-          ops.push(`0.12 0.16 0.22 rg BT /F1 9.5 Tf ${colCatX} ${topTextY} Td (${escapePdfText(t.category || "Other")}) Tj ET`);
-
-          const amtStr = escapePdfText(formatMoney(t.amount));
-          // Approximate right-alignment using character width (~5.2pt at 9.5pt)
-          const estWidth = amtStr.length * 5.1;
-          const amtX = Math.max(colCatX + 82, colAmtRightX - estWidth);
-          ops.push(`0.12 0.16 0.22 rg BT /F2 9.5 Tf ${amtX} ${topTextY} Td (${amtStr}) Tj ET`);
-
-          y -= rowH;
-          ops.push(`0.90 0.92 0.94 RG 0.5 w ${marginX} ${y} m ${pageW - marginX} ${y} l S`);
+        const innerW = cw - padd * 2;
+        entries.forEach(([cat, amt], i) => {
+          const rt = top - 188 - i * rowH;
+          const frac = total > 0 ? amt / total : 0;
+          const pct = Math.round(frac * 100);
+          box(mx + padd, rt - 2, 8, 8, { fill: colorOf[cat] });
+          text(cat, mx + padd + 14, rt - 10, { size: 10.5 });
+          textR(`${formatMoney(amt)} \u00b7 ${pct}%`, mx + cw - padd, rt - 10, { size: 9, color: MUTED });
+          box(mx + padd, rt - 17, innerW, 5, { fill: "#eceff3", r: 2.5 });
+          if (frac > 0) box(mx + padd, rt - 17, Math.max(5, innerW * frac), 5, { fill: colorOf[cat], r: 2.5 });
         });
       }
+      y -= cardH + 16;
 
-      commitPage();
+      // ---- 3. Summary card ----
+      const hl = wrapPdfText(data.headline || "Monthly spending overview", 56);
+      const bullets = (data.insights || []).map((t) => wrapPdfText(String(t), 86));
+      const action = wrapPdfText(String(data.suggested_action || "Review your largest spending category before setting next month's budget."), 80);
+      const bulH = bullets.reduce((s, b) => s + b.length * 14 + 6, 0);
+      const actH = 18 + action.length * 13 + 14;
+      const sumH = 58 + (hl.length - 1) * 18 + 20 + bulH - 8 + actH + 16;
 
-      // Assemble valid PDF 1.4 binary with cross-reference table
+      ensure(sumH);
+      top = y;
+      box(mx, top, cw, sumH, { fill: "#f0fdf8", stroke: "#a7f3d0", r: 10 });
+      box(mx + padd, top - 14, 170, 18, { fill: "#dcfce7", stroke: "#a7f3d0", r: 9 });
+      text("MONTHLY SPENDING SUMMARY", mx + padd + 12, top - 26, { font: "F2", size: 7.5, color: GREEN });
+      hl.forEach((l, i) => text(l, mx + padd, top - 58 - i * 18, { font: "F2", size: 14 }));
+      let cur = top - 58 - (hl.length - 1) * 18 - 20;
+      bullets.forEach((b) => {
+        box(mx + padd, cur + 7, 4, 4, { fill: GREEN, r: 2 });
+        b.forEach((l, j) => text(l, mx + padd + 14, cur - j * 14, { size: 10, color: "#374151" }));
+        cur -= b.length * 14 + 6;
+      });
+      const abTop = cur + 8;
+      box(mx + padd, abTop, cw - padd * 2, actH, { fill: "#ffffff", stroke: "#bbf7d0", r: 6 });
+      box(mx + padd, abTop, 3.5, actH, { fill: GREEN });
+      text("SUGGESTED NEXT STEP", mx + padd + 14, abTop - 16, { font: "F2", size: 7.5, color: MUTED });
+      action.forEach((l, i) => text(l, mx + padd + 14, abTop - 31 - i * 13, { size: 10 }));
+      y -= sumH + 22;
+
+      // ---- 4. Transaction breakdown ----
+      ensure(90);
+      text("Transaction Breakdown", mx, y - 14, { font: "F2", size: 14 });
+      hline(mx, mx + 60, y - 21, GREEN, 1.6);
+      y -= 30;
+      if (!txns.length) {
+        text("No recorded transactions found.", mx, y - 12, { size: 10, color: MUTED });
+        y -= 24;
+      } else {
+        text(`${txns.length} ${txns.length === 1 ? "transaction" : "transactions"} \u00b7 ${formatMoney(total)} total, grouped by category`, mx, y - 10, { size: 9, color: MUTED });
+        y -= 26;
+
+        const groups = new Map();
+        entries.forEach(([c]) => groups.set(c, []));
+        txns.forEach((t) => {
+          const c = t.category || "Other";
+          if (!groups.has(c)) groups.set(c, []);
+          groups.get(c).push(t);
+        });
+
+        for (const [cat, list] of groups) {
+          if (!list.length) continue;
+          list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+          const color = colorOf[cat] || PAL[7];
+          const sum = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
+          const rowHeight = (t) => Math.max(1, wrapPdfText(t.description || "", 54).length) * 12 + 8;
+
+          const drawHead = (cont) => {
+            box(mx, y, cw, 22, { fill: "#f3f4f6", r: 6 });
+            box(mx + 10, y - 7, 8, 8, { fill: color });
+            text(cat + (cont ? " (continued)" : ""), mx + 24, y - 15, { font: "F2", size: 10.5 });
+            textR(`${list.length} ${list.length === 1 ? "item" : "items"}  ${formatMoney(sum)}  ${pct}%`, mx + cw - 10, y - 15, { size: 8.5, color: MUTED });
+            y -= 26;
+          };
+
+          ensure(26 + rowHeight(list[0]));
+          drawHead(false);
+          list.forEach((t) => {
+            const lines = wrapPdfText(t.description || "", 54);
+            const rh = Math.max(1, lines.length) * 12 + 8;
+            if (y - rh < bottom) { newPage(false); drawHead(true); }
+            text(t.date || "", mx + 10, y - 13, { size: 9, color: MUTED });
+            lines.forEach((l, i) => text(l, mx + 84, y - 13 - i * 12, { size: 9.5 }));
+            if (total > 0) textR(((Number(t.amount) / total) * 100).toFixed(1) + "%", mx + cw - 100, y - 13, { size: 8.5, color: MUTED });
+            textR(formatMoney(t.amount), mx + cw - 10, y - 13, { font: "F4", size: 9.5 });
+            y -= rh;
+            hline(mx + 8, mx + cw - 8, y, "#eef0f3", 0.6);
+          });
+          y -= 12;
+        }
+
+        ensure(34);
+        box(mx, y, cw, 26, { fill: GREEN, r: 6 });
+        text("Total spending", mx + 14, y - 17, { font: "F2", size: 10.5, color: "#ffffff" });
+        textR(formatMoney(total), mx + cw - 14, y - 17, { font: "F4", size: 11, color: "#ffffff" });
+        y -= 26;
+      }
+
+      // ---- footers on every page ----
+      pages.forEach((p, i) => {
+        ops = p;
+        hline(mx, mx + cw, 38, LINE, 0.6);
+        text("ClearLedger AI \u00b7 Monthly Report " + (monthVal || ""), mx, 26, { size: 8, color: MUTED });
+        textR(`Page ${i + 1} of ${pages.length}`, mx + cw, 26, { size: 8, color: MUTED });
+      });
+
+      // ---- assemble PDF (1 char = 1 byte, Latin-1) ----
       const objects = [];
-      // Object 1: Catalog
       objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj");
-
       const pageObjNums = [];
-      const font1ObjNum = 3;
-      const font2ObjNum = 4;
-      let nextObjNum = 5;
-      const pageAndContentObjs = [];
-
+      let nextObjNum = 7;
+      const pc = [];
       for (let i = 0; i < pages.length; i++) {
         const pageObjNum = nextObjNum++;
         const contentObjNum = nextObjNum++;
         pageObjNums.push(`${pageObjNum} 0 R`);
-        const streamBody = pages[i];
-        const byteLen = streamBody.length; // 1 char = 1 byte (Latin-1)
-        pageAndContentObjs.push({
-          pageObjNum,
-          contentObjNum,
-          streamBody,
-          byteLen
-        });
+        pc.push({ pageObjNum, contentObjNum, body: pages[i].join("\n") });
       }
-
-      // Object 2: Pages
       objects.push(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.join(" ")}] /Count ${pages.length} >>\nendobj`);
-      // Object 3: Helvetica
       objects.push("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj");
-      // Object 4: Helvetica-Bold
       objects.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj");
-
-      for (const item of pageAndContentObjs) {
+      objects.push("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>\nendobj");
+      objects.push("6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>\nendobj");
+      for (const it of pc) {
         objects.push(
-          `${item.pageObjNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
-          `/Resources << /Font << /F1 ${font1ObjNum} 0 R /F2 ${font2ObjNum} 0 R >> >> ` +
-          `/Contents ${item.contentObjNum} 0 R >>\nendobj`
+          `${it.pageObjNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+          `/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ${it.contentObjNum} 0 R >>\nendobj`
         );
-        objects.push(
-          `${item.contentObjNum} 0 obj\n<< /Length ${item.byteLen} >>\nstream\n${item.streamBody}\nendstream\nendobj`
-        );
+        objects.push(`${it.contentObjNum} 0 obj\n<< /Length ${it.body.length} >>\nstream\n${it.body}\nendstream\nendobj`);
       }
 
       let pdfStr = "%PDF-1.4\n";
       const offsets = [0];
-      for (const obj of objects) {
-        offsets.push(pdfStr.length);
-        pdfStr += obj + "\n";
-      }
-
+      for (const obj of objects) { offsets.push(pdfStr.length); pdfStr += obj + "\n"; }
       const xrefOffset = pdfStr.length;
-      pdfStr += `xref\n0 ${objects.length + 1}\n`;
-      pdfStr += "0000000000 65535 f \n";
-      for (let i = 1; i < offsets.length; i++) {
-        pdfStr += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-      }
+      pdfStr += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) pdfStr += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
       pdfStr += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
 
       const bytes = new Uint8Array(pdfStr.length);
