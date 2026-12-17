@@ -1292,7 +1292,7 @@
 
         const res = await fetch(CONFIG.TRANSACTION_WEBHOOK, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
           body: JSON.stringify({ email, date, description, amount })
         });
 
@@ -1359,7 +1359,7 @@
 
         const res = await fetch(CONFIG.ANALYSIS_WEBHOOK, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
           body: JSON.stringify({ email, month, monthly_income })
         });
 
@@ -1466,11 +1466,11 @@
           // Header banner
           ops.push(`0.02 0.47 0.35 rg`);
           ops.push(`${marginX} ${y - 54} ${contentW} 58 re f`);
-          ops.push(`BT /F2 18 Tf ${marginX + 18} ${y - 24} Td (${escapePdfText("ClearLedger AI - Monthly Spending Report")}) Tj ET`);
-          ops.push(`BT /F1 10.5 Tf ${marginX + 18} ${y - 42} Td (${escapePdfText("Period: " + (monthVal || "Monthly") + "   |   Currency: GBP")}) Tj ET`);
+          ops.push(`1 1 1 rg BT /F2 18 Tf ${marginX + 18} ${y - 24} Td (${escapePdfText("ClearLedger AI - Monthly Spending Report")}) Tj ET`);
+          ops.push(`0.85 0.96 0.92 rg BT /F1 10.5 Tf ${marginX + 18} ${y - 42} Td (${escapePdfText("Period: " + (monthVal || "Monthly") + "   |   Currency: GBP")}) Tj ET`);
           y -= 74;
         } else {
-          ops.push(`BT /F1 9.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("ClearLedger AI Report (" + (monthVal || "") + ") - Continued")}) Tj ET`);
+          ops.push(`0.4 0.45 0.52 rg BT /F1 9.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("ClearLedger AI Report (" + (monthVal || "") + ") - Continued")}) Tj ET`);
           ops.push(`0.89 0.91 0.94 RG 0.8 w ${marginX} ${y - 20} m ${pageW - marginX} ${y - 20} l S`);
           y -= 36;
         }
@@ -1489,7 +1489,7 @@
 
       function drawSectionTitle(title) {
         ensureSpace(28);
-        ops.push(`BT /F2 13 Tf ${marginX} ${y - 14} Td (${escapePdfText(title)}) Tj ET`);
+        ops.push(`0.02 0.47 0.35 rg BT /F2 13 Tf ${marginX} ${y - 14} Td (${escapePdfText(title)}) Tj ET`);
         ops.push(`0.02 0.47 0.35 RG 1.2 w ${marginX} ${y - 20} m ${marginX + 140} ${y - 20} l S`);
         y -= 30;
       }
@@ -1515,8 +1515,8 @@
           const bx = marginX + c * (boxW + boxGap);
           const by = y - boxH;
           ops.push(`0.96 0.97 0.98 rg 0.89 0.91 0.94 RG 0.8 w ${bx} ${by} ${boxW} ${boxH} re B`);
-          ops.push(`BT /F1 8.5 Tf ${bx + 12} ${by + 31} Td (${escapePdfText(item.label)}) Tj ET`);
-          ops.push(`BT /F2 14 Tf ${bx + 12} ${by + 12} Td (${escapePdfText(item.value)}) Tj ET`);
+          ops.push(`0.4 0.45 0.52 rg BT /F1 8.5 Tf ${bx + 12} ${by + 31} Td (${escapePdfText(item.label)}) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F2 14 Tf ${bx + 12} ${by + 12} Td (${escapePdfText(item.value)}) Tj ET`);
         }
         y -= (boxH + 10);
       }
@@ -1529,7 +1529,7 @@
 
       if (!entries.length) {
         ensureSpace(22);
-        ops.push(`BT /F1 10.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("No expenses recorded for this month.")}) Tj ET`);
+        ops.push(`0.12 0.16 0.22 rg BT /F1 10.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("No expenses recorded for this month.")}) Tj ET`);
         y -= 24;
       } else {
         entries.forEach(([cat, amt]) => {
@@ -1537,7 +1537,7 @@
           const val = Number(amt) || 0;
           const pct = totalSpending > 0 ? Math.round((val / totalSpending) * 100) : 0;
           const line = `${cat}: ${formatMoney(val)} (${pct}%)`;
-          ops.push(`BT /F1 10.5 Tf ${marginX + 6} ${y - 12} Td (${escapePdfText(line)}) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F1 10.5 Tf ${marginX + 6} ${y - 12} Td (${escapePdfText(line)}) Tj ET`);
           y -= 18;
         });
       }
@@ -1557,7 +1557,7 @@
         wrapped.forEach((wLine, idx) => {
           ensureSpace(17);
           const font = idx === 0 && !rawLine.startsWith("-") ? "/F2" : "/F1";
-          ops.push(`BT ${font} 10 Tf ${marginX + 4} ${y - 11} Td (${escapePdfText(wLine)}) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT ${font} 10 Tf ${marginX + 4} ${y - 11} Td (${escapePdfText(wLine)}) Tj ET`);
           y -= 15.5;
         });
         y -= 4;
@@ -1569,7 +1569,7 @@
       drawSectionTitle(`Recorded Transactions (${txns.length})`);
       if (!txns.length) {
         ensureSpace(22);
-        ops.push(`BT /F1 10 Tf ${marginX} ${y - 12} Td (${escapePdfText("No recorded transactions found.")}) Tj ET`);
+        ops.push(`0.12 0.16 0.22 rg BT /F1 10 Tf ${marginX} ${y - 12} Td (${escapePdfText("No recorded transactions found.")}) Tj ET`);
         y -= 24;
       } else {
         const colDateX = marginX + 6;
@@ -1580,10 +1580,10 @@
         function drawTxnHeader() {
           ensureSpace(24);
           ops.push(`0.94 0.96 0.97 rg ${marginX} ${y - 20} ${contentW} 20 re f`);
-          ops.push(`BT /F2 9 Tf ${colDateX} ${y - 13} Td (DATE) Tj ET`);
-          ops.push(`BT /F2 9 Tf ${colDescX} ${y - 13} Td (DESCRIPTION) Tj ET`);
-          ops.push(`BT /F2 9 Tf ${colCatX} ${y - 13} Td (CATEGORY) Tj ET`);
-          ops.push(`BT /F2 9 Tf ${colAmtRightX - 42} ${y - 13} Td (AMOUNT) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colDateX} ${y - 13} Td (DATE) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colDescX} ${y - 13} Td (DESCRIPTION) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colCatX} ${y - 13} Td (CATEGORY) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf ${colAmtRightX - 42} ${y - 13} Td (AMOUNT) Tj ET`);
           y -= 24;
         }
 
@@ -1601,17 +1601,17 @@
           }
 
           const topTextY = y - 11;
-          ops.push(`BT /F1 9.5 Tf ${colDateX} ${topTextY} Td (${escapePdfText(t.date || "")}) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F1 9.5 Tf ${colDateX} ${topTextY} Td (${escapePdfText(t.date || "")}) Tj ET`);
           descLines.forEach((dLine, i) => {
-            ops.push(`BT /F1 9.5 Tf ${colDescX} ${topTextY - i * 14} Td (${escapePdfText(dLine)}) Tj ET`);
+            ops.push(`0.12 0.16 0.22 rg BT /F1 9.5 Tf ${colDescX} ${topTextY - i * 14} Td (${escapePdfText(dLine)}) Tj ET`);
           });
-          ops.push(`BT /F1 9.5 Tf ${colCatX} ${topTextY} Td (${escapePdfText(t.category || "Other")}) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F1 9.5 Tf ${colCatX} ${topTextY} Td (${escapePdfText(t.category || "Other")}) Tj ET`);
 
           const amtStr = escapePdfText(formatMoney(t.amount));
           // Approximate right-alignment using character width (~5.2pt at 9.5pt)
           const estWidth = amtStr.length * 5.1;
           const amtX = Math.max(colCatX + 82, colAmtRightX - estWidth);
-          ops.push(`BT /F2 9.5 Tf ${amtX} ${topTextY} Td (${amtStr}) Tj ET`);
+          ops.push(`0.12 0.16 0.22 rg BT /F2 9.5 Tf ${amtX} ${topTextY} Td (${amtStr}) Tj ET`);
 
           y -= rowH;
           ops.push(`0.90 0.92 0.94 RG 0.5 w ${marginX} ${y} m ${pageW - marginX} ${y} l S`);
