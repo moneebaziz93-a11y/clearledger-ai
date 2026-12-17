@@ -767,6 +767,51 @@
       cursor: not-allowed;
     }
 
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0b192c !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .topbar .segmented,
+      #panel-add,
+      #analysis-form,
+      .dashboard-actions,
+      footer {
+        display: none !important;
+      }
+      .card, .kpi-card, .briefing-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .analytics-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 16px !important;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 10px !important;
+      }
+      table {
+        font-size: 12.5px !important;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      th, td {
+        padding: 8px 10px !important;
+      }
+    }
+
     .hidden { display: none !important; }
 
     footer {
@@ -781,7 +826,6 @@
       color: var(--ink-muted);
     }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 </head>
 <body>
   <div class="container">
@@ -1364,39 +1408,10 @@
       URL.revokeObjectURL(url);
     });
 
-    // Download PDF handler
-    document.getElementById("btn-download-pdf").addEventListener("click", async () => {
+    // Download PDF handler (print-ready report)
+    document.getElementById("btn-download-pdf").addEventListener("click", () => {
       if (!latestDashboardData) return;
-      const btn = document.getElementById("btn-download-pdf");
-      const monthVal = document.getElementById("anl-month").value || "report";
-      const element = document.getElementById("dashboard-output");
-
-      if (typeof html2pdf === "undefined") {
-        window.print();
-        return;
-      }
-
-      const originalHTML = btn.innerHTML;
-      try {
-        btn.disabled = true;
-        btn.textContent = "Preparing PDF...";
-        await html2pdf()
-          .set({
-            margin: [10, 10, 10, 10],
-            filename: `ClearLedger_Report_${monthVal}.pdf`,
-            image: { type: "jpeg", quality: 0.96 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: "#f6f8fa" },
-            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-          })
-          .from(element)
-          .save();
-      } catch (err) {
-        console.error("PDF export failed:", err);
-        window.print();
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-      }
+      window.print();
     });
   </script>
 </body>
