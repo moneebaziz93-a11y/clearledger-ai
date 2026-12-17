@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearLedger AI — Monthly Cashflow & Spending Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f0f4f7;
+      --ink: #0b192c;
+      --ink-secondary: #425466;
+      --ink-muted: #697386;
+      --line: #e3e8ee;
+      --line-strong: #cbd5e1;
+      --brand: #047857;
+      --brand-hover: #065f46;
+      --brand-soft: #ecfdf5;
+      --brand-border: #a7f3d0;
+      --accent: #0284c7;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #92400e;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --shadow-card: 0 1px 3px rgba(11, 25, 44, 0.04), 0 12px 28px -6px rgba(11, 25, 44, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 12% 0%, rgba(4, 120, 87, 0.08) 0px, transparent 45%),
+        radial-gradient(at 88% 4%, rgba(2, 132, 199, 0.08) 0px, transparent 42%);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 22px 72px;
+    }
+
+    /* Top Navigation & Brand */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #047857 0%, #0284c7 100%);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(4, 120, 87, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .brand-tagline {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(11, 25, 44, 0.08), 0 4px 10px rgba(11, 25, 44, 0.04);
+    }
+
+    /* Hero Banner */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 22px; }
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .hero h2 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(30px, 4vw, 40px);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .hero h2 em {
+      font-style: italic;
+      color: var(--brand);
+    }
+
+    .hero p {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      max-width: 52ch;
+    }
+
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    .pillar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .pillar-dot.blue { background: var(--accent); }
+
+    .pillar strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pillar span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 20px; }
+    }
+
+    .card-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .presets-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-right: 2px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px -2px rgba(4, 120, 87, 0.35);
+      transition: transform 0.12s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .helper-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Alerts & Receipts */
+    .alert {
+      display: none;
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+    }
+
+    .alert.show { display: block; animation: fadeIn 0.22s ease; }
+    .alert.success {
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-hover);
+    }
+    .alert.error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+    .alert.warn {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .receipt-box {
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+
+    .receipt-box span {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .receipt-box strong {
+      display: block;
+      font-size: 15px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .receipt-box strong.mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+    }
+
+    /* Dashboard KPIs */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--line-strong);
+    }
+
+    .kpi-card.accent-brand::before { background: var(--brand); }
+    .kpi-card.accent-blue::before { background: var(--accent); }
+    .kpi-card.negative::before { background: var(--danger); }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .kpi-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-top: 8px;
+    }
+
+    .kpi-card.negative .kpi-val { color: var(--danger); }
+
+    /* Visual Breakdown + AI Briefing Layout */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .donut-svg {
+      width: 136px;
+      height: 136px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .donut-center-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .cat-item { margin-bottom: 14px; }
+    .cat-item:last-child { margin-bottom: 0; }
+
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .cat-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cat-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .cat-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .cat-track {
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* AI Briefing Panel */
+    .briefing-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f4fbf8 100%);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .briefing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .briefing-headline {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 27px;
+      line-height: 1.2;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .briefing-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .briefing-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .briefing-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .action-callout {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .action-callout strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Transactions Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-subtle);
+    }
+
+    th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+    th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; text-align: right; }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-secondary);
+    }
+
+    td.desc-cell { color: var(--ink); font-weight: 500; }
+    td.amt-cell {
+      text-align: right;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .cat-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+
+    .dashboard-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .dashboard-actions-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .action-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0b192c !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .topbar .segmented,
+      #panel-add,
+      #analysis-form,
+      .dashboard-actions,
+      footer {
+        display: none !important;
+      }
+      .card, .kpi-card, .briefing-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .analytics-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 16px !important;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 10px !important;
+      }
+      table {
+        font-size: 12.5px !important;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      th, td {
+        padding: 8px 10px !important;
+      }
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+        </div>
+        <div>
+          <h1>ClearLedger AI</h1>
+          <p class="brand-tagline">Personal cashflow &amp; spending intelligence</p>
+        </div>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="ClearLedger workspace views">
+        <button class="seg-btn active" id="tab-add" type="button" role="tab" aria-selected="true">Add Expense</button>
+        <button class="seg-btn" id="tab-analyse" type="button" role="tab" aria-selected="false">Analyse Month</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">Clear Cashflow &middot; Practical Guidance</div>
+        <h2>Log every expense. <em>See the real numbers.</em></h2>
+        <p>
+          Record daily expenses in plain words, get automatic category organisation, and view
+          accurate monthly balances alongside clear budgeting observations.
+        </p>
+      </div>
+      <div class="hero-pillars">
+        <div class="pillar">
+          <span class="pillar-dot"></span>
+          <div>
+            <strong>Automatic Categorisation</strong>
+            <span>Turns everyday descriptions into organised categories without manual sorting.</span>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="pillar-dot blue"></span>
+          <div>
+            <strong>Accurate Monthly Totals</strong>
+            <span>Tracks income against actual spending with clear surplus, deficit, and category share.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 1: Add Expense -->
+    <section id="panel-add" class="card">
+      <div class="card-header-row">
+        <div>
+          <h3>Record an Expense</h3>
+          <p class="card-sub">Log a new expense to assign its category, generate a receipt ID, and update your ledger.</p>
+        </div>
+        <div class="presets">
+          <span class="presets-label">Examples:</span>
+          <button type="button" class="chip" data-preset="uber">Uber £24.50</button>
+          <button type="button" class="chip" data-preset="groceries">Groceries £62.80</button>
+          <button type="button" class="chip" data-preset="misc">Misc £15.00</button>
+        </div>
+      </div>
+
+      <form id="expense-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="exp-email">Account Email</label>
+            <input id="exp-email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="exp-date">Transaction Date</label>
+            <input id="exp-date" type="date" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="exp-desc">Description</label>
+            <input id="exp-desc" type="text" placeholder="e.g. Uber ride to client meeting" required />
+          </div>
+          <div class="field">
+            <label for="exp-amount">Amount</label>
+            <input id="exp-amount" type="number" step="0.01" min="0.01" placeholder="25.00" required />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button class="btn-primary" id="exp-submit" type="submit">Save Expense</button>
+          <span class="helper-note">Your email is remembered on this device for faster month analysis</span>
+        </div>
+      </form>
+
+      <div id="exp-alert" class="alert" role="status"></div>
+    </section>
+
+    <!-- View 2: Analyse Month -->
+    <section id="panel-analyse" class="hidden">
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>Monthly Spending Analysis</h3>
+            <p class="card-sub">Compare your monthly income against recorded expenses and review category breakdowns.</p>
+          </div>
+        </div>
+
+        <form id="analysis-form">
+          <div class="grid-3">
+            <div class="field">
+              <label for="anl-email">Account Email</label>
+              <input id="anl-email" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="anl-month">Month</label>
+              <input id="anl-month" type="month" required />
+            </div>
+            <div class="field">
+              <label for="anl-income">Monthly Income</label>
+              <input id="anl-income" type="number" step="0.01" min="0" placeholder="2800" required />
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button class="btn-primary" id="anl-submit" type="submit">Generate Dashboard</button>
+            <span class="helper-note">Shows live totals, category shares, and personalised spending notes</span>
+          </div>
+        </form>
+
+        <div id="anl-alert" class="alert" role="status"></div>
+      </div>
+
+      <div id="dashboard-output" class="hidden">
+        <div class="dashboard-actions" data-html2canvas-ignore="true">
+          <span class="dashboard-actions-title" id="report-period-label">Monthly Report</span>
+          <div class="action-btn-group">
+            <button class="btn-secondary" id="btn-export-csv" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="16" y2="17" />
+              </svg>
+              Export CSV
+            </button>
+            <button class="btn-secondary" id="btn-download-pdf" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download PDF
+            </button>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom: 24px;">
+          <div class="kpi-card accent-blue">
+            <div class="kpi-label">Monthly Income</div>
+            <div class="kpi-val" id="kpi-income">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Spending</div>
+            <div class="kpi-val" id="kpi-spending">—</div>
+          </div>
+          <div class="kpi-card accent-brand" id="kpi-remaining-card">
+            <div class="kpi-label">Remaining</div>
+            <div class="kpi-val" id="kpi-remaining">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Percentage Spent</div>
+            <div class="kpi-val" id="kpi-percent">—</div>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header-row" style="margin-bottom: 14px;">
+              <div>
+                <h3>Category Breakdown</h3>
+                <p class="card-sub">Top category: <strong id="top-cat-label">—</strong></p>
+              </div>
+            </div>
+
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 120 120" id="donut-chart" aria-label="Spending category donut chart">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#e3e8ee" stroke-width="14" />
+              </svg>
+              <div>
+                <div class="donut-center-label">Total Outflow</div>
+                <div class="donut-center-val" id="donut-total">—</div>
+                <div class="helper-note" id="donut-count" style="margin-top: 4px;">0 transactions</div>
+              </div>
+            </div>
+
+            <div id="category-bars"></div>
+          </div>
+
+          <div class="briefing-card">
+            <div class="briefing-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M8.7 15.3l-2.1 2.1m0-12.8 2.1 2.1m6.6 6.6 2.1 2.1" />
+              </svg>
+              Monthly Spending Summary
+            </div>
+            <h3 class="briefing-headline" id="ai-headline">Monthly spending overview ready.</h3>
+            <ul class="briefing-list" id="ai-insights"></ul>
+            <div class="action-callout">
+              <strong>Suggested Next Step</strong>
+              <span id="ai-action">Review your highest spending category before setting next month's budget.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="txn-table-card">
+          <div class="card-header-row" style="margin-bottom: 10px;">
+            <div>
+              <h3>Recorded Transactions</h3>
+              <p class="card-sub">All logged expenses matching your selected account and month.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody id="txn-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>ClearLedger AI &middot; Monthly Cashflow &amp; Spending Intelligence</span>
+      <span>Simple expense tracking &amp; clear monthly reporting</span>
+    </footer>
+  </div>
+
+  <script>
+    const CONFIG = {
+      TRANSACTION_WEBHOOK: "https://stimuli-empty-squeeze.ngrok-free.dev/webhook/clearledger-transaction",
+      ANALYSIS_WEBHOOK: "https://stimuli-empty-squeeze.ngrok-free.dev/webhook/clearledger-analysis",
+      CURRENCY: "GBP",
+      LOCALE: "en-GB"
+    };
+
+    const PALETTE = [
+      "#047857",
+      "#0284c7",
+      "#0d9488",
+      "#4f46e5",
+      "#d97706",
+      "#db2777",
+      "#65a30d",
+      "#64748b"
+    ];
+
+    const moneyFmt = new Intl.NumberFormat(CONFIG.LOCALE, {
+      style: "currency",
+      currency: CONFIG.CURRENCY
+    });
+
+    function formatMoney(value) {
+      return moneyFmt.format(Number(value) || 0);
+    }
+
+    // Tab switching
+    const tabAdd = document.getElementById("tab-add");
+    const tabAnalyse = document.getElementById("tab-analyse");
+    const panelAdd = document.getElementById("panel-add");
+    const panelAnalyse = document.getElementById("panel-analyse");
+
+    function switchTab(mode) {
+      const isAdd = mode === "add";
+      tabAdd.classList.toggle("active", isAdd);
+      tabAnalyse.classList.toggle("active", !isAdd);
+      tabAdd.setAttribute("aria-selected", String(isAdd));
+      tabAnalyse.setAttribute("aria-selected", String(!isAdd));
+      panelAdd.classList.toggle("hidden", !isAdd);
+      panelAnalyse.classList.toggle("hidden", isAdd);
+    }
+
+    tabAdd.addEventListener("click", () => switchTab("add"));
+    tabAnalyse.addEventListener("click", () => switchTab("analyse"));
+
+    // Defaults & remembered email
+    const savedEmail = localStorage.getItem("clearledger_email") || "";
+    const today = new Date();
+    document.getElementById("exp-email").value = savedEmail;
+    document.getElementById("anl-email").value = savedEmail;
+    document.getElementById("exp-date").value = today.toISOString().slice(0, 10);
+    document.getElementById("anl-month").value = today.toISOString().slice(0, 7);
+
+    // Quick-fill example chips
+    const PRESETS = {
+      uber: { description: "Uber ride to client meeting in London", amount: "24.50" },
+      groceries: { description: "Weekly supermarket groceries", amount: "62.80" },
+      misc: { description: "Miscellaneous payment", amount: "15.00" }
+    };
+
+    document.querySelectorAll(".chip[data-preset]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const preset = PRESETS[chip.dataset.preset];
+        if (!preset) return;
+        document.getElementById("exp-desc").value = preset.description;
+        document.getElementById("exp-amount").value = preset.amount;
+      });
+    });
+
+    function showAlert(el, type, html) {
+      el.className = `alert show ${type}`;
+      el.innerHTML = html;
+    }
+
+    function isConfigured(url) {
+      return url && !url.includes("PASTE_YOUR_");
+    }
+
+    function renderDonut(entries, totalSpending) {
+      const svg = document.getElementById("donut-chart");
+      const r = 46;
+      const circumference = 2 * Math.PI * r;
+      svg.innerHTML = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#e3e8ee" stroke-width="14" />`;
+
+      if (!entries.length || totalSpending <= 0) return;
+
+      let offset = 0;
+      entries.forEach(([, amt], idx) => {
+        const fraction = Number(amt) / totalSpending;
+        const dash = Math.max(0, fraction * circumference);
+        const color = PALETTE[idx % PALETTE.length];
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "60");
+        circle.setAttribute("cy", "60");
+        circle.setAttribute("r", String(r));
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", color);
+        circle.setAttribute("stroke-width", "14");
+        circle.setAttribute("stroke-dasharray", `${dash} ${circumference}`);
+        circle.setAttribute("stroke-dashoffset", String(-offset));
+        svg.appendChild(circle);
+        offset += dash;
+      });
+    }
+
+    let latestDashboardData = null;
+
+    function renderDashboard(data) {
+      latestDashboardData = data;
+      const monthVal = document.getElementById("anl-month").value || "report";
+      const periodEl = document.getElementById("report-period-label");
+      if (periodEl) {
+        periodEl.textContent = `Monthly Report · ${monthVal}`;
+      }
+      document.getElementById("dashboard-output").classList.remove("hidden");
+
+      document.getElementById("kpi-income").textContent = formatMoney(data.monthly_income);
+      document.getElementById("kpi-spending").textContent = formatMoney(data.total_spending);
+      document.getElementById("kpi-remaining").textContent = formatMoney(data.remaining);
+      document.getElementById("kpi-percent").textContent = `${data.spending_percentage}%`;
+
+      const remCard = document.getElementById("kpi-remaining-card");
+      remCard.classList.toggle("negative", Number(data.remaining) < 0);
+
+      document.getElementById("top-cat-label").textContent =
+        data.top_category && data.top_category !== "None"
+          ? `${data.top_category} (${formatMoney(data.top_category_amount)})`
+          : "No expenses recorded";
+
+      const total = Number(data.total_spending) || 0;
+      const entries = Object.entries(data.category_totals || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+      const txns = data.transactions || [];
+
+      document.getElementById("donut-total").textContent = formatMoney(total);
+      document.getElementById("donut-count").textContent =
+        `${txns.length} ${txns.length === 1 ? "transaction" : "transactions"}`;
+
+      renderDonut(entries, total);
+
+      const barsEl = document.getElementById("category-bars");
+      barsEl.innerHTML = "";
+
+      if (entries.length === 0) {
+        barsEl.innerHTML =
+          "<p style='color:#697386;font-size:13.5px;'>No expenses recorded for this month yet. Switch to Add Expense to log your first item.</p>";
+      } else {
+        entries.forEach(([cat, amt], idx) => {
+          const pct = total > 0 ? Math.round((Number(amt) / total) * 100) : 0;
+          const color = PALETTE[idx % PALETTE.length];
+          const row = document.createElement("div");
+          row.className = "cat-item";
+          row.innerHTML = `
+            <div class="cat-head">
+              <span class="cat-name"><span class="cat-swatch" style="background:${color};"></span>${cat}</span>
+              <span class="cat-meta">${formatMoney(amt)} &middot; ${pct}%</span>
+            </div>
+            <div class="cat-track">
+              <div class="cat-fill" style="width:${pct}%;background:${color};"></div>
+            </div>
+          `;
+          barsEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("ai-headline").textContent = data.headline || "Monthly spending overview ready.";
+      const insightsEl = document.getElementById("ai-insights");
+      insightsEl.innerHTML = "";
+      (data.insights || []).forEach((line) => {
+        const li = document.createElement("li");
+        li.textContent = line;
+        insightsEl.appendChild(li);
+      });
+      document.getElementById("ai-action").textContent =
+        data.suggested_action || "Review your largest spending category before setting next month's budget.";
+
+      const tbody = document.getElementById("txn-tbody");
+      tbody.innerHTML = "";
+      document.getElementById("txn-table-card").classList.toggle("hidden", txns.length === 0);
+      txns.forEach((t) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${t.date || ""}</td>
+          <td class="desc-cell">${t.description || ""}</td>
+          <td><span class="cat-pill">${t.category || "Other"}</span></td>
+          <td class="amt-cell">${formatMoney(t.amount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Add Expense Submit
+    document.getElementById("expense-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("exp-alert");
+      const btn = document.getElementById("exp-submit");
+
+      const email = document.getElementById("exp-email").value.trim();
+      const date = document.getElementById("exp-date").value;
+      const description = document.getElementById("exp-desc").value.trim();
+      const amount = Number(document.getElementById("exp-amount").value);
+
+      if (!email || !description || !(amount > 0)) {
+        showAlert(alertEl, "error", "Please enter a valid email, description, and amount greater than 0.");
+        return;
+      }
+
+      if (!isConfigured(CONFIG.TRANSACTION_WEBHOOK)) {
+        showAlert(alertEl, "warn", "This workspace is not connected to a live expense service yet.");
+        return;
+      }
+
+      localStorage.setItem("clearledger_email", email);
+      document.getElementById("anl-email").value = email;
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+        alertEl.className = "alert";
+
+        const res = await fetch(CONFIG.TRANSACTION_WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, date, description, amount })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || "Could not save expense.");
+        }
+
+        if (data.duplicate) {
+          showAlert(alertEl, "warn", `
+            <strong>${data.message || "This expense was already recorded."}</strong>
+            <div style="margin-top:6px;font-size:13px;">No duplicate entry was added to your monthly totals.</div>
+          `);
+          return;
+        }
+
+        showAlert(alertEl, "success", `
+          <strong>${data.message || "Expense saved."}</strong>
+          <div class="receipt-grid">
+            <div class="receipt-box"><span>Transaction ID</span><strong class="mono">${data.transaction_id}</strong></div>
+            <div class="receipt-box"><span>Assigned Category</span><strong>${data.category}</strong></div>
+            <div class="receipt-box"><span>Amount</span><strong>${formatMoney(data.amount)}</strong></div>
+          </div>
+        `);
+
+        document.getElementById("exp-desc").value = "";
+        document.getElementById("exp-amount").value = "";
+      } catch (err) {
+        console.error(err);
+        showAlert(alertEl, "error", "We could not save your expense right now. Please try again in a moment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Expense";
+      }
+    });
+
+    // Analyse Month Submit
+    document.getElementById("analysis-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("anl-alert");
+      const btn = document.getElementById("anl-submit");
+
+      const email = document.getElementById("anl-email").value.trim();
+      const month = document.getElementById("anl-month").value;
+      const monthly_income = Number(document.getElementById("anl-income").value);
+
+      if (!email || !month || monthly_income < 0) {
+        showAlert(alertEl, "error", "Please enter a valid email, month, and monthly income.");
+        return;
+      }
+
+      if (!isConfigured(CONFIG.ANALYSIS_WEBHOOK)) {
+        showAlert(alertEl, "warn", "This workspace is not connected to a live analysis service yet.");
+        return;
+      }
+
+      localStorage.setItem("clearledger_email", email);
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Analysing...";
+        alertEl.className = "alert";
+        document.getElementById("dashboard-output").classList.add("hidden");
+
+        const res = await fetch(CONFIG.ANALYSIS_WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, month, monthly_income })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || "Could not analyse spending.");
+        }
+
+        renderDashboard(data);
+      } catch (err) {
+        console.error(err);
+        showAlert(alertEl, "error", "We could not load your monthly analysis right now. Please try again in a moment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Dashboard";
+      }
+    });
+
+    // Export CSV handler
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      if (!latestDashboardData) return;
+      const monthVal = document.getElementById("anl-month").value || "report";
+      const txns = latestDashboardData.transactions || [];
+      const rows = [["Date", "Description", "Category", "Amount (GBP)"]];
+      txns.forEach((t) => {
+        const desc = String(t.description || "").replace(/"/g, '""');
+        const cat = String(t.category || "Other").replace(/"/g, '""');
+        rows.push([t.date || "", `"${desc}"`, `"${cat}"`, Number(t.amount || 0).toFixed(2)]);
+      });
+      rows.push([]);
+      rows.push(["Summary", "", "", ""]);
+      rows.push(["Monthly Income", "", "", Number(latestDashboardData.monthly_income || 0).toFixed(2)]);
+      rows.push(["Total Spending", "", "", Number(latestDashboardData.total_spending || 0).toFixed(2)]);
+      rows.push(["Remaining", "", "", Number(latestDashboardData.remaining || 0).toFixed(2)]);
+      rows.push(["Percentage Spent", "", "", `${latestDashboardData.spending_percentage || 0}%`]);
+
+      const csvContent = rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ClearLedger_Report_${monthVal}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    function escapePdfText(str) {
+      // Map text to single-byte WinAnsi so every character is exactly one byte in the PDF
+      const map = {
+        "\u2018": "'", "\u2019": "'", "\u201A": "'", "\u201C": '"', "\u201D": '"',
+        "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2026": "...", "\u00B7": "-",
+        "\u2022": "-", "\u00A0": " ", "\u20AC": "\x80"
+      };
+      let out = "";
+      for (const ch of String(str ?? "")) {
+        if (map[ch] !== undefined) { out += map[ch]; continue; }
+        const code = ch.codePointAt(0);
+        if (code >= 32 && code <= 126) out += ch;           // plain ASCII
+        else if (code >= 161 && code <= 255) out += ch;     // Latin-1 (includes the pound sign, code 163)
+        else out += " ";                                    // anything else (emoji etc.)
+      }
+      return out
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+
+    function wrapPdfText(text, maxChars) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const lines = [];
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const candidate = current + " " + words[i];
+        if (candidate.length <= maxChars) {
+          current = candidate;
+        } else {
+          lines.push(current);
+          current = words[i];
+        }
+      }
+      lines.push(current);
+      return lines;
+    }
+
+    function buildClearLedgerPdfBlob(data, monthVal) {
+      // Letter / A4 portrait in points (595.28 x 841.89)
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const marginX = 44;
+      const contentW = pageW - marginX * 2;
+      const bottomLimit = 56;
+
+      const pages = [];
+      let ops = [];
+      let y = pageH - 48;
+
+      function startNewPage(isFirst) {
+        ops = [];
+        y = pageH - 48;
+        if (isFirst) {
+          // Header banner
+          ops.push(`0.02 0.47 0.35 rg`);
+          ops.push(`${marginX} ${y - 54} ${contentW} 58 re f`);
+          ops.push(`BT /F2 18 Tf ${marginX + 18} ${y - 24} Td (${escapePdfText("ClearLedger AI - Monthly Spending Report")}) Tj ET`);
+          ops.push(`BT /F1 10.5 Tf ${marginX + 18} ${y - 42} Td (${escapePdfText("Period: " + (monthVal || "Monthly") + "   |   Currency: GBP")}) Tj ET`);
+          y -= 74;
+        } else {
+          ops.push(`BT /F1 9.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("ClearLedger AI Report (" + (monthVal || "") + ") - Continued")}) Tj ET`);
+          ops.push(`0.89 0.91 0.94 RG 0.8 w ${marginX} ${y - 20} m ${pageW - marginX} ${y - 20} l S`);
+          y -= 36;
+        }
+      }
+
+      function commitPage() {
+        pages.push(ops.join("\n"));
+      }
+
+      function ensureSpace(neededHeight) {
+        if (y - neededHeight < bottomLimit) {
+          commitPage();
+          startNewPage(false);
+        }
+      }
+
+      function drawSectionTitle(title) {
+        ensureSpace(28);
+        ops.push(`BT /F2 13 Tf ${marginX} ${y - 14} Td (${escapePdfText(title)}) Tj ET`);
+        ops.push(`0.02 0.47 0.35 RG 1.2 w ${marginX} ${y - 20} m ${marginX + 140} ${y - 20} l S`);
+        y -= 30;
+      }
+
+      startNewPage(true);
+
+      // 1. KPI Summary Row (2x2 clean cards so text never clips)
+      drawSectionTitle("Key Financial Figures");
+      const kpis = [
+        { label: "MONTHLY INCOME", value: formatMoney(data.monthly_income) },
+        { label: "TOTAL SPENDING", value: formatMoney(data.total_spending) },
+        { label: "REMAINING BALANCE", value: formatMoney(data.remaining) },
+        { label: "PERCENTAGE SPENT", value: `${data.spending_percentage ?? 0}%` }
+      ];
+      const boxGap = 12;
+      const boxW = (contentW - boxGap) / 2;
+      const boxH = 48;
+
+      for (let r = 0; r < 2; r++) {
+        ensureSpace(boxH + 10);
+        for (let c = 0; c < 2; c++) {
+          const item = kpis[r * 2 + c];
+          const bx = marginX + c * (boxW + boxGap);
+          const by = y - boxH;
+          ops.push(`0.96 0.97 0.98 rg 0.89 0.91 0.94 RG 0.8 w ${bx} ${by} ${boxW} ${boxH} re B`);
+          ops.push(`BT /F1 8.5 Tf ${bx + 12} ${by + 31} Td (${escapePdfText(item.label)}) Tj ET`);
+          ops.push(`BT /F2 14 Tf ${bx + 12} ${by + 12} Td (${escapePdfText(item.value)}) Tj ET`);
+        }
+        y -= (boxH + 10);
+      }
+      y -= 8;
+
+      // 2. Category Breakdown
+      drawSectionTitle("Category Breakdown");
+      const totalSpending = Number(data.total_spending) || 0;
+      const entries = Object.entries(data.category_totals || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+
+      if (!entries.length) {
+        ensureSpace(22);
+        ops.push(`BT /F1 10.5 Tf ${marginX} ${y - 12} Td (${escapePdfText("No expenses recorded for this month.")}) Tj ET`);
+        y -= 24;
+      } else {
+        entries.forEach(([cat, amt]) => {
+          ensureSpace(20);
+          const val = Number(amt) || 0;
+          const pct = totalSpending > 0 ? Math.round((val / totalSpending) * 100) : 0;
+          const line = `${cat}: ${formatMoney(val)} (${pct}%)`;
+          ops.push(`BT /F1 10.5 Tf ${marginX + 6} ${y - 12} Td (${escapePdfText(line)}) Tj ET`);
+          y -= 18;
+        });
+      }
+      y -= 8;
+
+      // 3. Monthly Spending Summary & Suggested Next Step
+      drawSectionTitle("Monthly Spending Summary");
+      const summaryLines = [];
+      if (data.headline) summaryLines.push(String(data.headline));
+      (data.insights || []).forEach((pt) => summaryLines.push(`- ${String(pt)}`));
+      if (data.suggested_action) {
+        summaryLines.push(`Suggested Next Step: ${String(data.suggested_action)}`);
+      }
+
+      summaryLines.forEach((rawLine) => {
+        const wrapped = wrapPdfText(rawLine, 84);
+        wrapped.forEach((wLine, idx) => {
+          ensureSpace(17);
+          const font = idx === 0 && !rawLine.startsWith("-") ? "/F2" : "/F1";
+          ops.push(`BT ${font} 10 Tf ${marginX + 4} ${y - 11} Td (${escapePdfText(wLine)}) Tj ET`);
+          y -= 15.5;
+        });
+        y -= 4;
+      });
+      y -= 8;
+
+      // 4. Recorded Transactions Table
+      const txns = data.transactions || [];
+      drawSectionTitle(`Recorded Transactions (${txns.length})`);
+      if (!txns.length) {
+        ensureSpace(22);
+        ops.push(`BT /F1 10 Tf ${marginX} ${y - 12} Td (${escapePdfText("No recorded transactions found.")}) Tj ET`);
+        y -= 24;
+      } else {
+        const colDateX = marginX + 6;
+        const colDescX = marginX + 92;
+        const colCatX = marginX + 335;
+        const colAmtRightX = pageW - marginX - 8;
+
+        function drawTxnHeader() {
+          ensureSpace(24);
+          ops.push(`0.94 0.96 0.97 rg ${marginX} ${y - 20} ${contentW} 20 re f`);
+          ops.push(`BT /F2 9 Tf ${colDateX} ${y - 13} Td (DATE) Tj ET`);
+          ops.push(`BT /F2 9 Tf ${colDescX} ${y - 13} Td (DESCRIPTION) Tj ET`);
+          ops.push(`BT /F2 9 Tf ${colCatX} ${y - 13} Td (CATEGORY) Tj ET`);
+          ops.push(`BT /F2 9 Tf ${colAmtRightX - 42} ${y - 13} Td (AMOUNT) Tj ET`);
+          y -= 24;
+        }
+
+        drawTxnHeader();
+
+        txns.forEach((t) => {
+          const descLines = wrapPdfText(t.description || "", 34);
+          const rowLines = Math.max(1, descLines.length);
+          const rowH = rowLines * 14 + 8;
+
+          if (y - rowH < bottomLimit) {
+            commitPage();
+            startNewPage(false);
+            drawTxnHeader();
+          }
+
+          const topTextY = y - 11;
+          ops.push(`BT /F1 9.5 Tf ${colDateX} ${topTextY} Td (${escapePdfText(t.date || "")}) Tj ET`);
+          descLines.forEach((dLine, i) => {
+            ops.push(`BT /F1 9.5 Tf ${colDescX} ${topTextY - i * 14} Td (${escapePdfText(dLine)}) Tj ET`);
+          });
+          ops.push(`BT /F1 9.5 Tf ${colCatX} ${topTextY} Td (${escapePdfText(t.category || "Other")}) Tj ET`);
+
+          const amtStr = escapePdfText(formatMoney(t.amount));
+          // Approximate right-alignment using character width (~5.2pt at 9.5pt)
+          const estWidth = amtStr.length * 5.1;
+          const amtX = Math.max(colCatX + 82, colAmtRightX - estWidth);
+          ops.push(`BT /F2 9.5 Tf ${amtX} ${topTextY} Td (${amtStr}) Tj ET`);
+
+          y -= rowH;
+          ops.push(`0.90 0.92 0.94 RG 0.5 w ${marginX} ${y} m ${pageW - marginX} ${y} l S`);
+        });
+      }
+
+      commitPage();
+
+      // Assemble valid PDF 1.4 binary with cross-reference table
+      const objects = [];
+      // Object 1: Catalog
+      objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj");
+
+      const pageObjNums = [];
+      const font1ObjNum = 3;
+      const font2ObjNum = 4;
+      let nextObjNum = 5;
+      const pageAndContentObjs = [];
+
+      for (let i = 0; i < pages.length; i++) {
+        const pageObjNum = nextObjNum++;
+        const contentObjNum = nextObjNum++;
+        pageObjNums.push(`${pageObjNum} 0 R`);
+        const streamBody = pages[i];
+        const byteLen = streamBody.length; // 1 char = 1 byte (Latin-1)
+        pageAndContentObjs.push({
+          pageObjNum,
+          contentObjNum,
+          streamBody,
+          byteLen
+        });
+      }
+
+      // Object 2: Pages
+      objects.push(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.join(" ")}] /Count ${pages.length} >>\nendobj`);
+      // Object 3: Helvetica
+      objects.push("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj");
+      // Object 4: Helvetica-Bold
+      objects.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj");
+
+      for (const item of pageAndContentObjs) {
+        objects.push(
+          `${item.pageObjNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+          `/Resources << /Font << /F1 ${font1ObjNum} 0 R /F2 ${font2ObjNum} 0 R >> >> ` +
+          `/Contents ${item.contentObjNum} 0 R >>\nendobj`
+        );
+        objects.push(
+          `${item.contentObjNum} 0 obj\n<< /Length ${item.byteLen} >>\nstream\n${item.streamBody}\nendstream\nendobj`
+        );
+      }
+
+      let pdfStr = "%PDF-1.4\n";
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdfStr.length);
+        pdfStr += obj + "\n";
+      }
+
+      const xrefOffset = pdfStr.length;
+      pdfStr += `xref\n0 ${objects.length + 1}\n`;
+      pdfStr += "0000000000 65535 f \n";
+      for (let i = 1; i < offsets.length; i++) {
+        pdfStr += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      }
+      pdfStr += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdfStr.length);
+      for (let i = 0; i < pdfStr.length; i++) bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+      return new Blob([bytes], { type: "application/pdf" });
+    }
+
+    // Download PDF handler (direct PDF file download without opening print dialog)
+    document.getElementById("btn-download-pdf").addEventListener("click", () => {
+      if (!latestDashboardData) return;
+      try {
+        const monthVal = document.getElementById("anl-month").value || "report";
+        const pdfBlob = buildClearLedgerPdfBlob(latestDashboardData, monthVal);
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ClearLedger_Report_${monthVal}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // iOS Safari ignores the download attribute, so fall back to opening the PDF in a new tab
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) window.open(url, "_blank");
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (err) {
+        console.error("PDF generation failed", err);
+        alert("Sorry, the PDF could not be created. Please try the CSV export instead.");
+      }
+    });
+  </script>
+</body>
+</html>
