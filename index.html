@@ -825,10 +825,261 @@
       font-size: 12.5px;
       color: var(--ink-muted);
     }
+
+    /* ---------- Login (Google sign-in) ---------- */
+    .auth-hide { display: none !important; }
+    .user-chip { display: inline-flex; align-items: center; gap: 10px; }
+    .user-chip img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-subtle); }
+    .user-chip .user-email { font-size: 13px; color: var(--ink-secondary); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .field input[readonly] { background: var(--surface-subtle); color: var(--ink-secondary); cursor: default; }
+
+    /* ---------- Landing page (signed-out) ---------- */
+    html { scroll-behavior: smooth; }
+    .landing { color: var(--ink); }
+    .lp-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .lp-nav { position: sticky; top: 0; z-index: 40; background: rgba(246,248,250,0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .lp-nav .lp-wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .lp-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); }
+    .lp-links { display: flex; gap: 30px; }
+    .lp-links a { color: var(--ink-secondary); font-size: 14.5px; font-weight: 500; text-decoration: none; }
+    .lp-links a:hover { color: var(--brand); }
+    .lp-nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-cta {
+      appearance: none; display: inline-flex; align-items: center; gap: 12px; border: 0; cursor: pointer;
+      background: linear-gradient(180deg, #059669, var(--brand)); color: #fff; font-family: inherit;
+      font-size: 15.5px; font-weight: 600; padding: 12px 22px 12px 14px; border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(4,120,87,0.3), 0 10px 24px -8px rgba(4,120,87,0.55); transition: all 0.16s ease;
+    }
+    .btn-cta:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 1px 2px rgba(4,120,87,0.3), 0 14px 28px -8px rgba(4,120,87,0.6); }
+    .btn-cta:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-cta .g-badge { width: 30px; height: 30px; border-radius: 8px; background: #fff; display: grid; place-items: center; flex: none; }
+    .btn-cta.lg { font-size: 16.5px; padding: 14px 26px 14px 16px; }
+    .btn-nav { padding: 9px 18px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; transition: all .16s ease; }
+    .btn-nav:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+    .btn-nav:disabled { opacity: .55; cursor: not-allowed; }
+
+    .lp-hero { padding: 76px 0 70px; }
+    .lp-hero .lp-wrap { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+    .lp-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--brand-soft); border: 1px solid var(--brand-border); color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; }
+    .lp-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); display: inline-block; }
+    .lp-hero h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(42px, 5.4vw, 66px); line-height: 1.02; letter-spacing: -0.02em; margin: 22px 0 20px; }
+    .lp-hero h2 em { color: var(--brand); }
+    .lp-lead { font-size: 18px; color: var(--ink-secondary); max-width: 520px; }
+    .lp-cta-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 32px; }
+    .lp-note { font-size: 13px; color: var(--ink-muted); }
+    .lp-assure { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 28px; font-size: 13.5px; color: var(--ink-secondary); }
+    .lp-assure span::before { content: "\2713"; color: var(--brand); font-weight: 800; margin-right: 8px; }
+
+    .mock { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 30px 60px -20px rgba(11,25,44,.22), 0 2px 6px rgba(11,25,44,.05); padding: 18px 18px 20px; position: relative; }
+    .mock-bar { display: flex; align-items: center; gap: 6px; padding-bottom: 14px; }
+    .mock-bar span { width: 10px; height: 10px; border-radius: 50%; background: #e5e7eb; }
+    .mock-bar em { margin-left: 10px; font-style: normal; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+    .mock-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .mock-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 12px; position: relative; overflow: hidden; }
+    .mock-kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--k, #cbd5e1); }
+    .mock-kpi small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--ink-muted); text-transform: uppercase; }
+    .mock-kpi b { display: block; margin-top: 6px; font-family: "JetBrains Mono", monospace; font-size: 15px; }
+    .mock-body { display: grid; grid-template-columns: 138px 1fr; gap: 18px; align-items: center; margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .mock-donut { width: 124px; height: 124px; border-radius: 50%; position: relative; background: conic-gradient(#047857 0 75%, #0284c7 75% 86%, #0d9488 86% 93%, #4f46e5 93% 96%, #d97706 96% 98%, #db2777 98% 100%); }
+    .mock-donut::after { content: ""; position: absolute; inset: 22px; background: #fff; border-radius: 50%; }
+    .mock-row { margin: 7px 0; font-size: 12.5px; }
+    .mock-row div { display: flex; justify-content: space-between; font-weight: 600; }
+    .mock-row div span:last-child { font-family: "JetBrains Mono", monospace; font-weight: 400; color: var(--ink-muted); font-size: 11.5px; }
+    .mock-row i { display: block; height: 5px; border-radius: 4px; background: #eceff3; margin-top: 4px; position: relative; overflow: hidden; }
+    .mock-row i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--c); border-radius: 4px; }
+    .mock-ai { margin-top: 12px; background: #f0fdf8; border: 1px solid var(--brand-border); border-radius: 12px; padding: 13px 15px; font-size: 12.5px; color: var(--ink-secondary); }
+    .mock-ai b { display: block; color: var(--brand); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+    .mock-tag { position: absolute; right: 18px; bottom: -13px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+
+    .lp-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .lp-strip .lp-wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; font-size: 13.5px; font-weight: 600; color: var(--ink-secondary); }
+    .lp-strip span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); margin-right: 10px; }
+
+    .lp-section { padding: 88px 0; }
+    .lp-section.alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .lp-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+    .lp-title { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(32px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.015em; margin: 12px 0 14px; }
+    .lp-sub { color: var(--ink-secondary); font-size: 17px; max-width: 600px; }
+    .lp-head { margin-bottom: 44px; }
+
+    .lp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .lp-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; transition: all .18s ease; }
+    .lp-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card); border-color: var(--brand-border); }
+    .lp-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; margin-bottom: 18px; }
+    .lp-card h3 { font-size: 17px; letter-spacing: -0.01em; margin-bottom: 8px; }
+    .lp-card p { font-size: 14.5px; color: var(--ink-secondary); }
+
+    .lp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+    .lp-step { position: relative; padding: 28px 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+    .lp-step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; margin-bottom: 18px; }
+    .lp-step h3 { font-size: 17px; margin-bottom: 8px; }
+    .lp-step p { font-size: 14.5px; color: var(--ink-secondary); }
+
+    .lp-privacy { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+    .lp-points { display: grid; gap: 14px; }
+    .lp-point { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+    .lp-point svg { flex: none; color: var(--brand); margin-top: 2px; }
+    .lp-point b { display: block; font-size: 15px; margin-bottom: 2px; }
+    .lp-point span { font-size: 14px; color: var(--ink-secondary); }
+
+    .lp-final { margin: 0 24px 80px; }
+    .lp-final .box { max-width: 1072px; margin: 0 auto; background: linear-gradient(135deg, #065f46, #047857 55%, #0369a1); color: #fff; border-radius: 24px; padding: 64px 32px; text-align: center; }
+    .lp-final h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(32px, 4.2vw, 48px); line-height: 1.1; margin-bottom: 14px; }
+    .lp-final p { color: #d1fae5; font-size: 17px; margin-bottom: 30px; }
+    .lp-final .btn-cta { background: #fff; color: var(--ink); box-shadow: 0 12px 30px -10px rgba(0,0,0,.4); }
+    .lp-final .btn-cta .g-badge { background: var(--surface-subtle); }
+
+    .lp-footer { border-top: 1px solid var(--line); padding: 30px 0 44px; font-size: 13px; color: var(--ink-muted); }
+    .lp-footer .lp-wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    .auth-msg { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 60; max-width: 92vw; background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger); font-size: 14px; font-weight: 500; padding: 11px 18px; border-radius: 12px; box-shadow: var(--shadow-card); }
+    .auth-msg.info { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+    .auth-msg:empty { display: none; }
+
+    @media (max-width: 900px) {
+      .lp-links { display: none; }
+      .lp-hero { padding: 44px 0 56px; }
+      .lp-hero .lp-wrap, .lp-privacy { grid-template-columns: 1fr; gap: 40px; }
+      .lp-grid, .lp-steps { grid-template-columns: 1fr; }
+      .lp-section { padding: 60px 0; }
+      .lp-strip .lp-wrap { justify-content: flex-start; gap: 12px 26px; }
+    }
+    @media (max-width: 520px) {
+      .mock-kpis { grid-template-columns: 1fr; }
+      .mock-body { grid-template-columns: 1fr; justify-items: center; }
+      .mock-body > div:last-child { width: 100%; }
+      .btn-cta.lg { width: 100%; justify-content: center; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="auth-screen" class="landing auth-hide">
+    <nav class="lp-nav">
+      <div class="lp-wrap">
+        <a class="lp-brand" href="#top"><div class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></svg></div><span>ClearLedger AI</span></a>
+        <div class="lp-links">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+        </div>
+        <div class="lp-nav-actions"><button class="btn-nav js-google" type="button">Sign in</button></div>
+      </div>
+    </nav>
+
+    <header class="lp-hero" id="top">
+      <div class="lp-wrap">
+        <div>
+          <span class="lp-pill"><i></i>AI-powered personal finance</span>
+          <h2>Know where your money goes. <em>Without the spreadsheet.</em></h2>
+          <p class="lp-lead">Log expenses in plain words. ClearLedger AI sorts them into categories, tracks your month against your income and turns it into a clear report you can download.</p>
+          <div class="lp-cta-row">
+            <button class="btn-cta lg js-google" type="button"><span class="g-badge"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span><span>Continue with Google</span></button>
+            <span class="lp-note">Secure sign-in. No password to create.</span>
+          </div>
+          <div class="lp-assure">
+            <span>Automatic categories</span>
+            <span>Monthly insights</span>
+            <span>PDF &amp; CSV reports</span>
+          </div>
+        </div>
+
+        <div class="mock" aria-hidden="true">
+          <div class="mock-bar"><span></span><span></span><span></span><em>Monthly Report &middot; Sample</em></div>
+          <div class="mock-kpis">
+            <div class="mock-kpi" style="--k:#0284c7"><small>Income</small><b>&pound;2,800</b></div>
+            <div class="mock-kpi"><small>Spending</small><b>&pound;1,528</b></div>
+            <div class="mock-kpi" style="--k:#047857"><small>Remaining</small><b>&pound;1,272</b></div>
+          </div>
+          <div class="mock-body">
+            <div class="mock-donut"></div>
+            <div>
+              <div class="mock-row"><div><span>Housing</span><span>&pound;1,150 &middot; 75%</span></div><i style="--w:75%;--c:#047857"></i></div>
+              <div class="mock-row"><div><span>Utilities</span><span>&pound;167 &middot; 11%</span></div><i style="--w:11%;--c:#0284c7"></i></div>
+              <div class="mock-row"><div><span>Food</span><span>&pound;105 &middot; 7%</span></div><i style="--w:7%;--c:#0d9488"></i></div>
+              <div class="mock-row"><div><span>Transport</span><span>&pound;41 &middot; 3%</span></div><i style="--w:3%;--c:#4f46e5"></i></div>
+            </div>
+          </div>
+          <div class="mock-ai"><b>Monthly summary</b>Housing was the top category. Compare these totals with next month's planned spending.</div>
+          <span class="mock-tag">Sample data</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="lp-strip">
+      <div class="lp-wrap">
+        <span>Plain-English expense entry</span>
+        <span>Duplicate protection</span>
+        <span>Dashboard in seconds</span>
+        <span>Private to your account</span>
+      </div>
+    </div>
+
+    <section class="lp-section" id="features">
+      <div class="lp-wrap">
+        <div class="lp-head">
+          <div class="lp-eyebrow">Features</div>
+          <h2 class="lp-title">Everything you need to understand your month</h2>
+          <p class="lp-sub">Simple tools that replace manual sorting and messy spreadsheets.</p>
+        </div>
+        <div class="lp-grid">
+          <div class="lp-card"><div class="lp-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div><h3>Automatic categorisation</h3><p>Type something like &ldquo;Uber ride to client meeting&rdquo; and it is filed under the right category for you.</p></div>
+          <div class="lp-card"><div class="lp-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></div><h3>Duplicate protection</h3><p>Entered the same expense twice by accident? ClearLedger spots it and keeps your totals accurate.</p></div>
+          <div class="lp-card"><div class="lp-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg></div><h3>Monthly dashboard</h3><p>See income, spending, what is left and a clear category breakdown for any month.</p></div>
+          <div class="lp-card"><div class="lp-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><h3>Clear AI summary</h3><p>A short, practical read on your month with a suggested next step. Factual and never alarmist.</p></div>
+          <div class="lp-card"><div class="lp-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></div><h3>PDF &amp; CSV reports</h3><p>Download a polished report with a transaction-by-transaction breakdown, or export to a spreadsheet.</p></div>
+          <div class="lp-card"><div class="lp-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Private by design</h3><p>You sign in with Google and only ever see your own transactions and reports.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section alt" id="how">
+      <div class="lp-wrap">
+        <div class="lp-head">
+          <div class="lp-eyebrow">How it works</div>
+          <h2 class="lp-title">From receipt to report in three steps</h2>
+        </div>
+        <div class="lp-steps">
+          <div class="lp-step"><h3>Sign in with Google</h3><p>One click. There is no new password to create or remember.</p></div>
+          <div class="lp-step"><h3>Log your expenses</h3><p>Describe what you spent in plain words and enter the amount. The category is assigned automatically.</p></div>
+          <div class="lp-step"><h3>Generate your dashboard</h3><p>Pick a month and your income to see the full picture, then download it as a PDF or CSV.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section" id="privacy">
+      <div class="lp-wrap lp-privacy">
+        <div>
+          <div class="lp-eyebrow">Privacy &amp; trust</div>
+          <h2 class="lp-title">Your numbers stay yours</h2>
+          <p class="lp-sub">ClearLedger only needs to know who you are, so your records stay separate from everyone else&rsquo;s.</p>
+        </div>
+        <div class="lp-points">
+          <div class="lp-point"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Sign-in handled by Google</b><span>We never see or store your Google password.</span></div></div>
+          <div class="lp-point"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><div><b>Each account is separate</b><span>Your transactions and reports are tied to your login.</span></div></div>
+          <div class="lp-point"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><div><b>Budgeting observations only</b><span>Insights are general budgeting notes, not regulated financial advice.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-final">
+      <div class="box">
+        <h2>Ready to see your month clearly?</h2>
+        <p>Sign in and log your first expense in under a minute.</p>
+        <button class="btn-cta lg js-google" type="button"><span class="g-badge"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span><span>Continue with Google</span></button>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <div class="lp-wrap">
+        <span>&copy; 2026 ClearLedger AI</span>
+        <span>Budgeting observations only. Not financial advice.</span>
+      </div>
+    </footer>
+    <p id="auth-msg" class="auth-msg" role="status"></p>
+  </div>
+
+  <div class="container auth-hide" id="app-shell">
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
@@ -841,6 +1092,12 @@
           <h1>ClearLedger AI</h1>
           <p class="brand-tagline">Personal cashflow &amp; spending intelligence</p>
         </div>
+      </div>
+
+      <div class="user-chip auth-hide" id="user-chip">
+        <img id="user-avatar" alt="" referrerpolicy="no-referrer" />
+        <span class="user-email" id="user-email"></span>
+        <button class="btn-secondary" id="btn-signout" type="button">Sign out</button>
       </div>
 
       <div class="segmented" role="tablist" aria-label="ClearLedger workspace views">
@@ -894,8 +1151,8 @@
       <form id="expense-form">
         <div class="grid-2">
           <div class="field">
-            <label for="exp-email">Account Email</label>
-            <input id="exp-email" type="email" placeholder="you@example.com" required />
+            <label for="exp-email">Signed in as</label>
+            <input id="exp-email" type="email" placeholder="Sign in to continue" readonly required />
           </div>
           <div class="field">
             <label for="exp-date">Transaction Date</label>
@@ -916,7 +1173,7 @@
 
         <div class="form-footer">
           <button class="btn-primary" id="exp-submit" type="submit">Save Expense</button>
-          <span class="helper-note">Your email is remembered on this device for faster month analysis</span>
+          <span class="helper-note">Signed in with Google. Your expenses are private to your account.</span>
         </div>
       </form>
 
@@ -936,8 +1193,8 @@
         <form id="analysis-form">
           <div class="grid-3">
             <div class="field">
-              <label for="anl-email">Account Email</label>
-              <input id="anl-email" type="email" placeholder="you@example.com" required />
+              <label for="anl-email">Signed in as</label>
+              <input id="anl-email" type="email" placeholder="Sign in to continue" readonly required />
             </div>
             <div class="field">
               <label for="anl-month">Month</label>
@@ -1069,10 +1326,13 @@
     </footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script>
     const CONFIG = {
       TRANSACTION_WEBHOOK: "https://stimuli-empty-squeeze.ngrok-free.dev/webhook/clearledger-transaction",
       ANALYSIS_WEBHOOK: "https://stimuli-empty-squeeze.ngrok-free.dev/webhook/clearledger-analysis",
+      SUPABASE_URL: "https://hzhebtgmbikotypribfb.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_n0-3gdBZi6hsoUcGrWzK7w_ys2S27Bb",
       CURRENCY: "GBP",
       LOCALE: "en-GB"
     };
@@ -1117,7 +1377,7 @@
     tabAnalyse.addEventListener("click", () => switchTab("analyse"));
 
     // Defaults & remembered email
-    const savedEmail = localStorage.getItem("clearledger_email") || "";
+    const savedEmail = ""; // email now comes from the verified Google login
     const today = new Date();
     document.getElementById("exp-email").value = savedEmail;
     document.getElementById("anl-email").value = savedEmail;
@@ -1282,8 +1542,6 @@
         return;
       }
 
-      localStorage.setItem("clearledger_email", email);
-      document.getElementById("anl-email").value = email;
 
       try {
         btn.disabled = true;
@@ -1292,10 +1550,11 @@
 
         const res = await fetch(CONFIG.TRANSACTION_WEBHOOK, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+          headers: await authHeaders(),
           body: JSON.stringify({ email, date, description, amount })
         });
 
+        if (res.status === 401) { await handleExpiredSession(); return; }
         const data = await res.json();
         if (!res.ok || !data.success) {
           throw new Error(data.message || "Could not save expense.");
@@ -1349,7 +1608,6 @@
         return;
       }
 
-      localStorage.setItem("clearledger_email", email);
 
       try {
         btn.disabled = true;
@@ -1359,10 +1617,11 @@
 
         const res = await fetch(CONFIG.ANALYSIS_WEBHOOK, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+          headers: await authHeaders(),
           body: JSON.stringify({ email, month, monthly_income })
         });
 
+        if (res.status === 401) { await handleExpiredSession(); return; }
         const data = await res.json();
         if (!res.ok || !data.success) {
           throw new Error(data.message || "Could not analyse spending.");
@@ -1747,6 +2006,99 @@
         alert("Sorry, the PDF could not be created. Please try the CSV export instead.");
       }
     });
+
+    // ================= Google sign-in (Supabase Auth) =================
+    const authScreen = document.getElementById("auth-screen");
+    const appShell = document.getElementById("app-shell");
+    const userChip = document.getElementById("user-chip");
+    const authMsg = document.getElementById("auth-msg");
+    const googleBtns = document.querySelectorAll(".js-google");
+    const setGoogleDisabled = (v) => googleBtns.forEach((b) => { b.disabled = v; });
+    let sb = null;
+
+    function setAuthMsg(text, isInfo) {
+      authMsg.textContent = text || "";
+      authMsg.classList.toggle("info", !!isInfo);
+    }
+
+    function applySession(session) {
+      const user = session && session.user ? session.user : null;
+      authScreen.classList.toggle("auth-hide", !!user);
+      appShell.classList.toggle("auth-hide", !user);
+      userChip.classList.toggle("auth-hide", !user);
+      const email = user && user.email ? user.email.trim().toLowerCase() : "";
+      document.getElementById("exp-email").value = email;
+      document.getElementById("anl-email").value = email;
+      document.getElementById("user-email").textContent = email;
+      const meta = (user && user.user_metadata) || {};
+      const avatar = document.getElementById("user-avatar");
+      const pic = meta.avatar_url || meta.picture || "";
+      avatar.classList.toggle("auth-hide", !pic);
+      if (pic) avatar.src = pic;
+      if (user) {
+        setAuthMsg("");
+      } else {
+        // clear anything from the previous person
+        latestDashboardData = null;
+        document.getElementById("dashboard-output").classList.add("hidden");
+        switchTab("add");
+        setGoogleDisabled(false);
+        window.scrollTo(0, 0);
+      }
+    }
+
+    async function authHeaders() {
+      const headers = { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" };
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data && data.session) headers["Authorization"] = "Bearer " + data.session.access_token;
+      }
+      return headers;
+    }
+
+    async function handleExpiredSession() {
+      if (sb) await sb.auth.signOut();
+      setAuthMsg("Your session expired. Please sign in again.");
+    }
+
+    async function startGoogleSignIn() {
+      if (!sb) return;
+      setGoogleDisabled(true);
+      setAuthMsg("Redirecting to Google...", true);
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname,
+          queryParams: { prompt: "select_account" }
+        }
+      });
+      if (error) {
+        setGoogleDisabled(false);
+        setAuthMsg("Could not start Google sign-in. Please try again.");
+      }
+    }
+    googleBtns.forEach((b) => b.addEventListener("click", startGoogleSignIn));
+
+    document.getElementById("btn-signout").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+    });
+
+    (function initAuth() {
+      const ready = isConfigured(CONFIG.SUPABASE_URL) && isConfigured(CONFIG.SUPABASE_ANON_KEY);
+      if (!ready || !window.supabase) {
+        applySession(null);
+        setGoogleDisabled(true);
+        setAuthMsg(!ready
+          ? "Login is not configured yet. Add your Supabase URL and anon key in the CONFIG block."
+          : "Could not load the sign-in library. Please refresh the page.");
+        return;
+      }
+      sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      sb.auth.onAuthStateChange((event, session) => applySession(session));
+      sb.auth.getSession().then(({ data }) => applySession(data.session));
+    })();
   </script>
 </body>
 </html>
